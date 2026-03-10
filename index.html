@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Tin Học 12 - THPT Na Rì</title>
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary-color: #2c5282;
+            --primary-light: #3182ce;
+            --bg-color: #f4f6f9;
+            --white: #ffffff;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --correct-bg: #d4edda;
+            --correct-border: #c3e6cb;
+            --correct-text: #155724;
+            --wrong-bg: #f8d7da;
+            --wrong-border: #f5c6cb;
+            --wrong-text: #721c24;
+            --border-color: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-color); color: var(--text-main); line-height: 1.6; }
+
+        /* Header */
+        header { background-color: var(--primary-color); color: var(--white); padding: 2rem 1rem; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        header h1 { font-size: 1.8rem; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 1px; }
+        header p { font-size: 1rem; color: #e2e8f0; font-weight: 300; }
+
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+
+        /* Tabs */
+        .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid var(--border-color); overflow-x: auto; }
+        .tab-btn { padding: 1rem 1.5rem; background: none; border: none; border-bottom: 3px solid transparent; font-size: 1.1rem; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all 0.3s ease; white-space: nowrap; }
+        .tab-btn:hover { color: var(--primary-color); background-color: rgba(44, 82, 130, 0.05); }
+        .tab-btn.active { color: var(--primary-color); border-bottom-color: var(--primary-color); }
+        .tab-content { display: none; animation: fadeIn 0.4s ease-in-out; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Action Bar */
+        .action-bar { display: flex; justify-content: space-between; align-items: center; background: var(--white); padding: 1rem 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 1.5rem; position: sticky; top: 10px; z-index: 10; border: 1px solid var(--border-color); }
+        .score-board { font-size: 1.2rem; font-weight: bold; color: var(--primary-color); background: #ebf8ff; padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid #90cdf4; }
+        .btn-group { display: flex; gap: 1rem; }
+        .btn { padding: 0.6rem 1.2rem; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn-submit { background-color: var(--primary-color); color: var(--white); }
+        .btn-submit:hover { background-color: var(--primary-light); }
+        .btn-reset { background-color: #e2e8f0; color: var(--text-main); }
+        .btn-reset:hover { background-color: #cbd5e0; }
+        .notice-text { font-size: 0.95rem; color: #e53e3e; font-weight: 600; font-style: italic; }
+
+        /* Cards */
+        .question-card { background: var(--white); padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 1.5rem; border-left: 4px solid var(--primary-color); }
+        .question-text { font-size: 1.15rem; font-weight: 600; margin-bottom: 1rem; color: var(--primary-color); }
+
+        /* MCQ */
+        .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+        .option-label { display: flex; align-items: flex-start; padding: 0.8rem; background: #f8fafc; border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; transition: all 0.2s; line-height: 1.4; }
+        .option-label:hover { background: #edf2f7; border-color: #cbd5e0; }
+        .option-label input[type="radio"] { margin-top: 0.25rem; margin-right: 0.8rem; transform: scale(1.2); accent-color: var(--primary-color); }
+        
+        .answers-table-container { display: none; margin-top: 2rem; padding: 1.5rem; background: var(--white); border-radius: 8px; border: 2px dashed var(--primary-color); }
+        .answers-table-container h3 { color: var(--primary-color); margin-bottom: 1rem; text-align: center; }
+        .answers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 0.5rem; text-align: center; }
+        .ans-cell { padding: 0.5rem; background: #ebf8ff; border: 1px solid #90cdf4; border-radius: 4px; font-weight: bold; color: var(--primary-color); }
+
+        /* True/False CSS Grid */
+        .tf-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-top: 1rem; }
+        .tf-item { background: #f8fafc; padding: 1rem; border: 1px solid var(--border-color); border-radius: 6px; display: flex; flex-direction: column; justify-content: space-between; }
+        .tf-item p { margin-bottom: 1rem; font-weight: 500; font-size: 0.95rem; }
+        .tf-btn-group { display: flex; gap: 0.5rem; }
+        
+        /* TF Toggle Buttons */
+        .tf-radio-hidden { display: none; }
+        .tf-btn-label { flex: 1; text-align: center; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer; font-weight: 600; background: var(--white); transition: all 0.2s; }
+        .tf-btn-label:hover { background: #e2e8f0; }
+        
+        /* State colors when checked */
+        .tf-radio-hidden[value="true"]:checked + .tf-btn-label { background-color: var(--correct-bg); border-color: var(--correct-border); color: var(--correct-text); }
+        .tf-radio-hidden[value="false"]:checked + .tf-btn-label { background-color: var(--wrong-bg); border-color: var(--wrong-border); color: var(--wrong-text); }
+        
+        /* Essay */
+        .essay-textarea { width: 100%; min-height: 120px; padding: 1rem; border: 1px solid var(--border-color); border-radius: 6px; font-family: inherit; font-size: 1rem; resize: vertical; margin-bottom: 1rem; }
+        .essay-textarea:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(44, 82, 130, 0.1); }
+        .hint-box { display: none; margin-top: 1rem; padding: 1rem; background-color: #ebf8ff; border-left: 4px solid #3182ce; border-radius: 0 6px 6px 0; font-size: 0.95rem; }
+        .hint-box.show { display: block; animation: fadeIn 0.3s; }
+
+        .correct-ans { background-color: var(--correct-bg) !important; border-color: var(--correct-border) !important; color: var(--correct-text) !important; }
+        .wrong-ans { background-color: var(--wrong-bg) !important; border-color: var(--wrong-border) !important; color: var(--wrong-text) !important; }
+
+        @media (max-width: 900px) {
+            .tf-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 600px) {
+            .action-bar { flex-direction: column; gap: 1rem; align-items: stretch; text-align: center; }
+            .options-grid { grid-template-columns: 1fr; }
+            .tf-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Ôn tập Tin học 12 - Giữa học kỳ II, THPT Na Rì</h1>
+        <p>Hệ thống tự ôn tập và kiểm tra</p>
+    </header>
+
+    <div class="container">
+        <!-- Tabs -->
+        <nav class="tabs">
+            <button class="tab-btn active" onclick="switchTab(event, 'tab-mcq')">Trắc nghiệm khách quan (60 câu)</button>
+            <button class="tab-btn" onclick="switchTab(event, 'tab-tf')">Trắc nghiệm đúng sai (10 câu)</button>
+            <button class="tab-btn" onclick="switchTab(event, 'tab-essay')">Tự luận (10 câu)</button>
+        </nav>
+
+        <!-- Tab 1: MCQ -->
+        <section id="tab-mcq" class="tab-content active">
+            <div class="action-bar">
+                <div class="score-board" id="score-mcq">Điểm: 0 / 60</div>
+                <div class="btn-group">
+                    <button class="btn btn-reset" onclick="resetMCQ()">Xóa đáp án</button>
+                    <button class="btn btn-submit" onclick="gradeMCQ()">Chấm điểm phần này</button>
+                </div>
+            </div>
+            <div id="mcq-container"></div>
+            
+            <!-- Bảng đáp án tổng hợp (ẩn) -->
+            <div id="mcq-answers-table" class="answers-table-container">
+                <h3>Bảng Đáp Án Tổng Hợp Trắc Nghiệm Khách Quan</h3>
+                <div class="answers-grid" id="mcq-answers-grid"></div>
+            </div>
+        </section>
+
+        <!-- Tab 2: T/F -->
+        <section id="tab-tf" class="tab-content">
+            <div class="action-bar">
+                <div>
+                    <div class="score-board" id="score-tf" style="display:inline-block; margin-right:1rem;">Điểm: 0 / 10</div>
+                    <span class="notice-text">Thang điểm: Đúng 1 ý = 0.1đ | 2 ý = 0.25đ | 3 ý = 0.5đ | 4 ý = 1đ</span>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-reset" onclick="resetTF()">Làm lại</button>
+                    <button class="btn btn-submit" onclick="gradeTF()">Chấm điểm phần này</button>
+                </div>
+            </div>
+            <div id="tf-container"></div>
+        </section>
+
+        <!-- Tab 3: Essay -->
+        <section id="tab-essay" class="tab-content">
+            <div class="action-bar" style="justify-content: flex-end;">
+                <p style="color: var(--text-muted); font-style: italic;">Phần này học sinh tự gõ câu trả lời và đối chiếu với gợi ý đáp án.</p>
+            </div>
+            <div id="essay-container"></div>
+        </section>
+    </div>
+
+    <script>
+        /* ==========================================
+           PHẦN 1: DỮ LIỆU ĐẦY ĐỦ 100%
+           ========================================== */
+        
+        // 60 Câu MCQ
+        const mcqData = [
+            { id: 1, q: "Câu 1: Pseudo-class được sử dụng để:", opts: { A: "Định nghĩa kiểu chữ đặc biệt", B: "Tạo các lớp giả định của phần tử HTML", C: "Thay đổi màu nền của trang web", D: "Tạo hiệu ứng động cho các hình ảnh" }, ans: "B" },
+            { id: 2, q: "Câu 2: Cú pháp đúng để áp dụng pseudo-element trong CSS là:", opts: { A: "::pseudo-element {thuộc tính : giá trị ;}", B: "pseudo-element {thuộc tính : giá trị ;}", C: ":pseudo-element {thuộc tính : giá trị ;}", D: "::pseudo-class {thuộc tính: giá trị ;}" }, ans: "A" },
+            { id: 3, q: "Câu 3: Trong trường hợp có nhiều mẫu định dạng CSS áp dụng cho cùng một phần tử, quy tắc nào được áp dụng?", opts: { A: "Mẫu định dạng đầu tiên trong tệp CSS", B: "Mẫu định dạng có thuộc tính màu sắc", C: "Mẫu định dạng có trọng số cao nhất", D: "Mẫu định dạng có thứ tự cuối cùng" }, ans: "C" },
+            { id: 4, q: "Câu 4: Trọng số CSS không bao gồm yếu tố nào sau đây?", opts: { A: "Số lượng ID", B: "Số lượng class", C: "Số lượng thẻ HTML", D: "Số lượng thuộc tính" }, ans: "D" },
+            { id: 5, q: "Câu 5: Pseudo-class :hover được sử dụng để:", opts: { A: "Thay đổi nội dung của phần tử khi nhấn vào", B: "Thay đổi kiểu chữ khi chuột di chuyển qua", C: "Ẩn phần tử khi trang được tải", D: "Tạo hiệu ứng động khi trang cuộn" }, ans: "B" },
+            { id: 6, q: "Câu 6: Nguyên tắc ưu tiên trong CSS được xác định bằng:", opts: { A: "Thứ tự xuất hiện của các quy tắc trong tệp CSS", B: "Số lượng phần tử trong trang HTML", C: "Số lượng liên kết trong tệp CSS", D: "Tính kế thừa và trọng số của các bộ chọn" }, ans: "D" },
+            { id: 7, q: "Câu 7: Pseudo-element::before thường được sử dụng để:", opts: { A: "Thêm nội dung trước phần tử", B: "Thay đổi màu nền của phần tử", C: "Thêm đường viền cho phần tử", D: "Thay đổi kích thước của phần tử" }, ans: "A" },
+            { id: 8, q: "Câu 8: Trọng số của một mẫu định dạng CSS được xác định dựa trên:", opts: { A: "Vị trí của tệp CSS trong trang", B: "Số lượng các kiểu chữ khác nhau", C: "Số lượng ID, class và thẻ HTML", D: "Số lượng các màu sắc được sử dụng" }, ans: "C" },
+            { id: 9, q: "Câu 9: Nếu một phần tử HTML có cả ID và class, mẫu định dạng nào sẽ được ưu tiên?", opts: { A: "Mẫu định dạng với ID", B: "Mẫu định dạng với class", C: "Mẫu định dạng được viết sau cùng", D: "Mẫu định dạng với thuộc tính màu sắc" }, ans: "A" },
+            { id: 10, q: "Câu 10: Pseudo-class :first-child được sử dụng để:", opts: { A: "Áp dụng định dạng cho phần tử đầu tiên trong một nhóm", B: "Áp dụng định dạng cho phần tử cuối cùng trong một nhóm", C: "Áp dụng định dạng cho tất cả các phần tử trong nhóm", D: "Áp dụng định dạng cho phần tử duy nhất trong nhóm" }, ans: "A" },
+            { id: 11, q: "Câu 11: Trang web cần có ít nhất bao nhiêu trang chính theo bài học?", opts: { A: "1", B: "2", C: "3", D: "4" }, ans: "D" },
+            { id: 12, q: "Câu 12: Tệp CSS được sử dụng trong thiết kế web để làm gì?", opts: { A: "Định dạng văn bản", B: "Định dạng hình ảnh", C: "Định dạng trang web", D: "Định dạng âm thanh" }, ans: "C" },
+            { id: 13, q: "Câu 13: Trong ví dụ của bài học, slogan được đặt trong bao nhiêu ô trên một hàng?", opts: { A: "1", B: "2", C: "3", D: "4" }, ans: "C" },
+            { id: 14, q: "Câu 14: Lớp CSS nào được tạo để hiển thị các ô theo chiều ngang?", opts: { A: "block_3", B: "Row", C: "Slogan", D: "Content" }, ans: "B" },
+            { id: 15, q: "Câu 15: Phần đầu trang của website gồm mấy phần chính theo Hình 18.2?", opts: { A: "1", B: "2", C: "3", D: "4" }, ans: "C" },
+            { id: 16, q: "Câu 16: Lớp 'block_3' được dùng để định dạng gì?", opts: { A: "Hình ảnh", B: "Văn bản", C: "Các ô có độ rộng bằng nhau", D: "Banner" }, ans: "C" },
+            { id: 17, q: "Câu 17: Để các ô được xếp theo hàng ngang, cần định nghĩa lớp CSS nào?", opts: { A: "Row", B: "block_3", C: "Content", D: "Header" }, ans: "A" },
+            { id: 18, q: "Câu 18: Website có thể sử dụng những tài nguyên nào để minh họa?", opts: { A: "Chỉ ảnh", B: "Chỉ video", C: "Chỉ văn bản", D: "Ảnh và video" }, ans: "D" },
+            { id: 19, q: "Câu 19: Cách trình bày nhiều ô trong cùng một hàng giúp gì cho trang web?", opts: { A: "Tăng tốc độ tải trang", B: "Tạo sự cân đối và hài hoà khi hiển thị", C: "Giảm dung lượng trang", D: "Tăng số lượng trang" }, ans: "B" },
+            { id: 20, q: "Câu 20: Để mọi người đăng ký tham gia các câu lạc bộ, trang web cần có thêm trang nào?", opts: { A: "Trang chủ", B: "Trang giới thiệu", C: "Trang liên hệ", D: "Trang chứa biểu mẫu đăng ký" }, ans: "D" },
+            { id: 21, q: "Câu 21: Dịch vụ sửa chữa và bảo trì máy tính có nhiệm vụ gì?", opts: { A: "Chỉ bảo trì phần cứng", B: "Hỗ trợ kỹ thuật cho người dùng", C: "Chỉ sửa chữa phần mềm", D: "Chỉ cung cấp phần mềm mới" }, ans: "B" },
+            { id: 22, q: "Câu 22: Người làm nghề sửa chữa và bảo trì máy tính cần thực hiện công việc gì liên quan tới phần cứng?", opts: { A: "Thay thế bo mạch chủ", B: "Kiểm soát và duy trì hoạt động máy tính", C: "Lắp đặt thêm thiết bị mạng", D: "Cập nhật hệ điều hành" }, ans: "A" },
+            { id: 23, q: "Câu 23: Một trong những công việc liên quan đến phần mềm trong sửa chữa và bảo trì máy tính là gì?", opts: { A: "Thay thế bo mạch chủ", B: "Lắp đặt thêm thiết bị mạng", C: "Cài đặt, cấu hình các phần mềm thông dụng", D: "Thay màn hình có độ phân giải cao" }, ans: "C" },
+            { id: 24, q: "Câu 24: Khi sửa chữa phần cứng, điều gì cần được xác định?", opts: { A: "Loại phần mềm đang sử dụng", B: "Nguyên nhân hỏng thiết bị", C: "Địa chỉ IP của máy tính", D: "Phiên bản hệ điều hành" }, ans: "B" },
+            { id: 25, q: "Câu 25: Một trong những kỹ năng mềm cần thiết cho người làm nghề sửa chữa và bảo trì máy tính là gì?", opts: { A: "Kỹ năng thiết kế đồ họa", B: "Kỹ năng giao tiếp", C: "Kỹ năng lập trình web", D: "Kỹ năng kế toán" }, ans: "B" },
+            { id: 26, q: "Câu 26: Ngành học nào sau đây liên quan đến dịch vụ sửa chữa và bảo trì máy tính?", opts: { A: "Kỹ thuật sửa chữa, lắp ráp máy tính", B: "Kỹ thuật xây dựng", C: "Kỹ thuật điện tử viễn thông", D: "Kỹ thuật cơ khí" }, ans: "A" },
+            { id: 27, q: "Câu 27: Người làm nghề sửa chữa và bảo trì máy tính cần có kiến thức gì về mạng máy tính?", opts: { A: "Chỉ biết cách lắp đặt phần cứng", B: "Có kiến thức cơ bản về kết nối và cấu hình mạng", C: "Chỉ cần biết cài đặt phần mềm", D: "Chỉ cần hiểu về hệ điều hành" }, ans: "B" },
+            { id: 28, q: "Câu 28: Ngành học nào chú trọng đào tạo về nguyên lý hoạt động và giải quyết các vấn đề phức tạp?", opts: { A: "Trung cấp nghề", B: "Cao đẳng nghề", C: "Đại học", D: "Đào tạo ngắn hạn" }, ans: "C" },
+            { id: 29, q: "Câu 29: Một trong những nhiệm vụ chính của người làm nghề SC&BT máy tính liên quan đến phần mềm là gì?", opts: { A: "Thay phần cứng", B: "Cài đặt hoặc cập nhật driver", C: "Lắp ráp linh kiện máy tính", D: "Bảo trì mạng cục bộ" }, ans: "B" },
+            { id: 30, q: "Câu 30: Một trong những yêu cầu kiến thức chung cho nghề sửa chữa và bảo trì máy tính là gì?", opts: { A: "Kỹ năng kế toán", B: "Kỹ năng lập trình Java", C: "Kiến thức về phần cứng", D: "Kiến thức về nghệ thuật" }, ans: "C" },
+            { id: 31, q: "Câu 31: Chuyên gia quản trị mạng có nhiệm vụ chính nào sau đây?", opts: { A: "Thiết kế đồ họa", B: "Quản lý và duy trì hệ thống mạng", C: "Lập trình phần mềm ứng dụng", D: "Kiểm thử phần mềm" }, ans: "B" },
+            { id: 32, q: "Câu 32: Trong bảo mật hệ thống thông tin, chuyên gia cần hiểu biết về gì?", opts: { A: "Phát triển web", B: "Tối ưu hóa công cụ tìm kiếm (SEO)", C: "Phương thức tấn công mạng như DoS", D: "Thiết kế giao diện người dùng" }, ans: "C" },
+            { id: 33, q: "Câu 33: Kỹ năng mềm quan trọng nhất mà chuyên gia quản trị hệ thống cần có là gì?", opts: { A: "Kỹ năng vẽ đồ họa", B: "Kỹ năng giao tiếp và quản lý thời gian", C: "Kỹ năng nấu ăn", D: "Kỹ năng lái xe" }, ans: "B" },
+            { id: 34, q: "Câu 34: Điều nào sau đây là một phần của công việc quản trị và bảo trì hệ thống?", opts: { A: "Phát triển phần mềm mới", B: "Quản lý hệ điều hành và xử lý sự cố hệ thống", C: "Thiết kế ứng dụng di động", D: "Tiếp thị kỹ thuật số" }, ans: "B" },
+            { id: 35, q: "Câu 35: Tại sao nhu cầu về chuyên gia bảo mật thông tin ngày càng tăng?", opts: { A: "Do sự phát triển của lĩnh vực giải trí", B: "Do nguy cơ tấn công mạng ngày càng phức tạp", C: "Do sự phát triển của thể thao điện tử", D: "Do nhu cầu về game trực tuyến" }, ans: "B" },
+            { id: 36, q: "Câu 36: Một trong những yêu cầu chính đối với chuyên gia quản trị mạng là gì?", opts: { A: "Kỹ năng chỉnh sửa video", B: "Kỹ năng nấu ăn", C: "Kiến thức về cấu trúc và hoạt động của mạng máy tính", D: "Kỹ năng viết lách" }, ans: "C" },
+            { id: 37, q: "Câu 37: Trong lĩnh vực quản trị hệ thống, điều gì là quan trọng nhất?", opts: { A: "Khả năng sáng tạo", B: "Khả năng lập trình", C: "Kiến thức sâu về quản lý hệ điều hành", D: "Khả năng thiết kế đồ họa" }, ans: "C" },
+            { id: 38, q: "Câu 38: Các cơ sở giáo dục ở Việt Nam cung cấp ngành học nào liên quan đến nhóm nghề quản trị?", opts: { A: "Y học", B: "Nghệ thuật biểu diễn", C: "Quản trị mạng máy tính", D: "Du lịch" }, ans: "C" },
+            { id: 39, q: "Câu 39: Lý do gì khiến chuyên gia quản trị hệ thống cần hiểu về luật pháp và quy định?", opts: { A: "Để phát triển ứng dụng di động", B: "Để tạo ra trò chơi điện tử", C: "Để tuân thủ các quy định về bảo mật thông tin", D: "Để viết sách" }, ans: "C" },
+            { id: 40, q: "Câu 40: Mức độ tăng trưởng nhân lực trong ngành quản trị hệ thống thông tin là do yếu tố nào?", opts: { A: "Sự phát triển của ngành nông nghiệp", B: "Cuộc cách mạng công nghiệp 4.0", C: "Sự giảm sút trong ngành công nghiệp", D: "Tăng trưởng trong ngành thời trang" }, ans: "B" },
+            { id: 41, q: "Câu 41: Mục tiêu chính của hội thảo hướng nghiệp là gì?", opts: { A: "Tìm hiểu về các phần mềm mới", B: "Thảo luận ngành nghề không liên quan CNTT", C: "Tìm hiểu ngành nghề sử dụng nhân lực CNTT và vai trò của họ", D: "Kết nối với các doanh nghiệp lớn" }, ans: "C" },
+            { id: 42, q: "Câu 42: Thành phần tham gia trong hội thảo hướng nghiệp bao gồm những ai?", opts: { A: "Chỉ có sinh viên", B: "Các chuyên viên công nghệ thông tin", C: "Giáo viên và chuyên gia", D: "Tất cả các lựa chọn trên" }, ans: "D" },
+            { id: 43, q: "Câu 43: Một trong những nhiệm vụ của ban tổ chức hội thảo là gì?", opts: { A: "Thực hiện bài kiểm tra về CNTT", B: "Tổ chức các buổi dã ngoại", C: "Phân công nhiệm vụ và đảm bảo thông tin được cập nhật", D: "Tạo ra các trò chơi giải trí" }, ans: "C" },
+            { id: 44, q: "Câu 44: Trong hội thảo, các nhóm sẽ chuẩn bị bài trình bày về gì?", opts: { A: "Các hoạt động thể thao", B: "Các lĩnh vực không liên quan CNTT", C: "Các lĩnh vực sử dụng nhân lực công nghệ thông tin", D: "Các sản phẩm thủ công" }, ans: "C" },
+            { id: 45, q: "Câu 45: Thời hạn nộp bài trình bày cho ban tổ chức là khi nào?", opts: { A: "Một tuần trước hội thảo", B: "Một ngày trước hội thảo", C: "Hai ngày trước hội thảo", D: "Một tháng trước hội thảo" }, ans: "A" },
+            { id: 46, q: "Câu 46: Vai trò của chuyên viên công nghệ thông tin trong lĩnh vực y tế bao gồm những gì?", opts: { A: "Phát triển trò chơi", B: "Quản lý hệ thống thông tin y tế", C: "Thiết kế thời trang", D: "Dạy học" }, ans: "B" },
+            { id: 47, q: "Câu 47: Trong quá trình chuẩn bị bài trình bày, bước nào là bước đầu tiên?", opts: { A: "Thu thập thông tin", B: "Lập dàn ý bài trình bày", C: "Báo cáo thử", D: "Chọn lọc thông tin" }, ans: "A" },
+            { id: 48, q: "Câu 48: Nội dung nào dưới đây không phải là một phần của hội thảo hướng nghiệp?", opts: { A: "Thảo luận về các ngành nghề sử dụng nhân lực CNTT", B: "Trình bày các kỹ thuật làm vườn", C: "Vai trò của chuyên viên CNTT", D: "Thông tin về ngành đào tạo tại các cơ sở giáo dục" }, ans: "B" },
+            { id: 49, q: "Câu 49: Một yêu cầu trong nhiệm vụ tổ chức hội thảo là gì?", opts: { A: "Mua sắm thiết bị điện tử", B: "Tổ chức sự kiện âm nhạc", C: "Đảm bảo hội thảo được tổ chức theo đúng kế hoạch", D: "Tham gia các trò chơi giải trí" }, ans: "C" },
+            { id: 50, q: "Câu 50: Nội dung gợi ý cho hội thảo bao gồm việc chọn lĩnh vực nào?", opts: { A: "Thể thao và nghệ thuật", B: "Y tế, giáo dục, tài chính, kinh doanh, truyền thông và giải trí", C: "Nông nghiệp và lâm nghiệp", D: "Du lịch và khách sạn" }, ans: "B" },
+            { id: 51, q: "Câu 51: Thuật ngữ 'server' trong mạng máy tính có nghĩa là gì?", opts: { A: "Máy tính yêu cầu dịch vụ từ máy chủ.", B: "Máy tính cung cấp dịch vụ cho các máy khác.", C: "Thiết bị kết nối không dây.", D: "Bộ lặp tín hiệu." }, ans: "B" },
+            { id: 52, q: "Câu 52: Đặc điểm nào không phải của một máy chủ?", opts: { A: "Cung cấp dịch vụ mạng.", B: "Nằm trong một mạng với cấu hình cao và tin cậy.", C: "Yêu cầu dịch vụ từ máy khách.", D: "Có khả năng mở rộng để đáp ứng nhiều yêu cầu." }, ans: "C" },
+            { id: 53, q: "Câu 53: Để cung cấp kết nối không dây trong một gia đình, thiết bị nào là cần thiết nhất?", opts: { A: "Hub", B: "Switch", C: "Router", D: "Repeater" }, ans: "C" },
+            { id: 54, q: "Câu 54: Sự khác biệt chính giữa hub và switch là gì?", opts: { A: "Hub kết nối tạm thời, còn switch truyền tín hiệu đồng thời.", B: "Hub chia tín hiệu cho tất cả các cổng, còn switch kết nối tạm thời giữa hai cổng.", C: "Switch không cần số cổng nhiều như hub.", D: "Hub có tốc độ truyền dữ liệu nhanh hơn switch." }, ans: "B" },
+            { id: 55, q: "Câu 55: Router trong một mạng lớn có thể có bao nhiêu cổng WAN?", opts: { A: "1 cổng", B: "2 cổng", C: "Nhiều cổng", D: "Không có cổng WAN" }, ans: "C" },
+            { id: 56, q: "Câu 56: Để mở rộng phạm vi mạng cục bộ, thiết bị nào là phù hợp?", opts: { A: "Router", B: "Repeater", C: "Switch", D: "Hub" }, ans: "B" },
+            { id: 57, q: "Câu 57: Thiết bị nào cho phép các thiết bị kết nối không dây vào mạng?", opts: { A: "Hub", B: "Router", C: "Repeater", D: "Bộ thu phát Wi-Fi" }, ans: "D" },
+            { id: 58, q: "Câu 58: Trong các thông số của bộ thu phát Wi-Fi, yếu tố nào không liên quan?", opts: { A: "Băng tần hỗ trợ", B: "Tốc độ truyền dữ liệu", C: "Khoảng cách hiệu quả", D: "Số cổng WAN" }, ans: "D" },
+            { id: 59, q: "Câu 59: Tại sao switch thường được sử dụng thay vì hub trong mạng nhiều máy tính?", opts: { A: "Switch có giá rẻ hơn.", B: "Switch cung cấp hiệu suất truyền dữ liệu tốt hơn bằng cách chia nhỏ các miền xung đột.", C: "Switch dễ cấu hình hơn.", D: "Switch có số lượng cổng ít hơn." }, ans: "B" },
+            { id: 60, q: "Câu 60: Đối với một bộ thu phát Wi-Fi phục vụ hội trường với hàng trăm người, thông số nào là quan trọng nhất?", opts: { A: "Băng tần hỗ trợ", B: "Số lượng cổng LAN", C: "Tốc độ truyền dữ liệu (Số kết nối đồng thời)", D: "Khoảng cách hiệu quả" }, ans: "C" }
+        ];
+
+        // 10 Câu T/F (ĐÃ CẬP NHẬT FULL 100% CÂU DẪN VÀ CÁC Ý A, B, C, D TỪ PDF)
+        const tfData = [
+            { id: 1, context: "Câu 1: Trong CSS, pseudo-class (lớp giả) và pseudo-element (phần tử giả) giúp định dạng phần tử HTML dựa trên trạng thái hoặc cấu trúc của chúng. Pseudo-class áp dụng kiểu dáng cho phần tử trong một trạng thái nhất định (ví dụ: khi di chuột vào). Pseudo-element định dạng một phần cụ thể của phần tử (ví dụ: dòng đầu tiên của đoạn văn). Dựa trên thông tin trên, hãy xác định các phát biểu sau là đúng hay sai:", statements: [
+                { key: 'A', text: "a) Bộ chọn pseudo-class (lớp giả) được viết sau dấu hai chấm (:) theo cú pháp: :pseudo-class {thuộc tính: giá trị;}.", isTrue: true },
+                { key: 'B', text: "b) Bộ chọn pseudo-element (phần tử giả) chỉ có thể được viết bằng dấu hai chấm đơn (:), không dùng dấu hai chẩm kép (::).", isTrue: false },
+                { key: 'C', text: "c) Pseudo-class mô tả các trạng thái đặc biệt của phần tử HTML, còn pseudo-element mô tả các phần nhỏ hơn của phần tử HTML.", isTrue: true },
+                { key: 'D', text: "d) Pseudo-class và pseudo-element đều dùng để thêm nội dung mới trước hoặc sau phần tử HTML.", isTrue: false }
+            ]},
+            { id: 2, context: "Câu 2: Trong CSS, khi một phần tử HTML có nhiều quy tắc định dạng áp dụng, trình duyệt sẽ quyết định quy tắc nào có hiệu lực dựa trên mức độ ưu tiên. Quy tắc này bị ảnh hưởng bởi các yếu tố như tính kế thừa, quy tắc xếp chồng (cascading), trọng số của bộ chọn, và thứ tự xuất hiện trong mã CSS. Dựa trên nguyên tắc này, hãy xác định các phát biểu sau là đúng hay sai:", statements: [
+                { key: 'A', text: "a) Trong CSS, tính kế thừa luôn có mức ưu tiên cao hơn trọng số của bộ chọn.", isTrue: false },
+                { key: 'B', text: "b) Khi có nhiều mẫu định dạng CSS có thể áp dụng cho một phần tử HTML, mẫu CSS có trọng số cao nhất sẽ được ưu tiên áp dụng.", isTrue: true },
+                { key: 'C', text: "c) Trọng số của bộ chọn CSS được tính dựa trên số lượng ký tự trong mã CSS.", isTrue: false },
+                { key: 'D', text: "d) Nếu hai mẫu định dạng có trọng số bằng nhau, mẫu xuất hiện sau cùng trong mã CSS sẽ được áp dụng.", isTrue: true }
+            ]},
+            { id: 3, context: "Câu 3: Một website hiệu quả cần có cấu trúc hợp lý để dễ dàng quản lý và cung cấp thông tin đầy đủ cho người dùng. Trong đó, trang chủ đóng vai trò trung tâm, liên kết đến các trang khác, và phong cách trình bày thường được thống nhất thông qua CSS. Ngoài ra, việc tổ chức nội dung như thông tin thành viên, lịch hoạt động và biểu mẫu đăng ký cũng có thể ảnh hưởng đến trải nghiệm người dùng. Dựa trên những nguyên tắc này, hãy xác định các phát biểu sau là Đúng hay Sai:", statements: [
+                { key: 'A', text: "a) Website cần có một trang chủ và các trang riêng cho từng nhóm hoặc câu lạc bộ.", isTrue: true },
+                { key: 'B', text: "b) Tất cả các trang của website đều phải tuân theo phong cách trình bày chung thông qua liên kết tới cùng một tệp tin CSS.", isTrue: true },
+                { key: 'C', text: "c) Các trang thành viên không cần thiết phải có thông tin chi tiết về lịch hoạt động của câu lạc bộ.", isTrue: false },
+                { key: 'D', text: "d) Trang web không cần có trang chứa biểu mẫu để đăng ký tham gia các câu lạc bộ.", isTrue: false }
+            ]},
+            { id: 4, context: "Câu 4: Trong thiết kế website, việc sử dụng CSS để định dạng các thành phần như đầu trang, nội dung chính, banner và slogan giúp duy trì bố cục nhất quán và dễ dàng quản lý. Bố cục trang web có thể được tổ chức theo hàng ngang hoặc dọc tùy theo cách sử dụng các lớp CSS như row hay block. Dựa trên nguyên tắc này, hãy xác định các phát biểu sau là Đúng hay Sai:", statements: [
+                { key: 'A', text: "a) Mỗi thành phần của trang web như đầu trang, nội dung chính, cuối trang, banner, slogan,... nên được định nghĩa bằng một lớp CSS riêng để dễ dàng kiểm soát và chỉnh sửa bố cục.", isTrue: true },
+                { key: 'B', text: "b) Banner trong phần đầu trang có thể sử dụng ảnh làm nền và tiêu đề của trang web với cỡ chữ nhỏ.", isTrue: false },
+                { key: 'C', text: "c) Để hiển thị các ô theo phương ngang trong phần slogan, lớp Row có độ rộng bằng độ rộng trang được sử dụng để căn chỉnh bố cục.", isTrue: true },
+                { key: 'D', text: "d) Các ô trong lớp block_3 sẽ được xếp theo chiều dọc nếu không có lớp Row bao quanh.", isTrue: true }
+            ]},
+            { id: 5, context: "Câu 5: Người làm nghề sửa chữa và bảo trì máy tính cần có kiến thức về cả phần cứng và phần mềm để đảm bảo hệ thống hoạt động ổn định. Công việc của họ không chỉ bao gồm sửa chữa các lỗi phần cứng mà còn liên quan đến cài đặt, cập nhật phần mềm và tối ưu hiệu suất máy tính. Dựa trên những yêu cầu này, hãy xác định các phát biểu sau là Đúng hay Sai:", statements: [
+                { key: 'A', text: "a) Xác định và khắc phục lỗi phần cứng khi có sự cố xảy ra.", isTrue: true },
+                { key: 'B', text: "b) Chỉ làm việc với phần cứng và không liên quan đến phần mềm.", isTrue: false },
+                { key: 'C', text: "c) Lắp đặt, sửa chữa hoặc thay thế các linh kiện máy tính bị hỏng.", isTrue: true },
+                { key: 'D', text: "d) Cập nhật các phiên bản mới của phần mềm để đảm bảo an toàn và hiệu quả.", isTrue: true }
+            ]},
+            { id: 6, context: "Câu 6: Người làm nghề sửa chữa và bảo trì máy tính cần trang bị nhiều kiến thức và kỹ năng khác nhau để xử lý sự cố hiệu quả. Ngoài việc hiểu rõ về phần cứng, họ cũng cần có kiến thức về phần mềm, mạng máy tính và kỹ năng giải quyết vấn đề để đảm bảo hệ thống hoạt động ổn định. Dựa trên yêu cầu công việc này, hãy xác định các phát biểu sau là Đúng hay Sai:", statements: [
+                { key: 'A', text: "a) Hiểu biết về các thành phần cơ bản của máy tính và cách kiểm tra, tháo lắp, sửa chữa hoặc thay thế phần cứng khi cần thiết.", isTrue: true },
+                { key: 'B', text: "b) Chỉ cần biết cách sử dụng các công cụ phần cứng cơ bản mà không cần kiến thức về phần mềm.", isTrue: false },
+                { key: 'C', text: "c) Kỹ năng giải quyết vấn đề và quản lý thời gian là không cần thiết trong nghề này.", isTrue: false },
+                { key: 'D', text: "d) Có kiến thức cơ bản về mạng máy tính, bao gồm các phương pháp kết nối và cấu hình mạng cục bộ và mạng Internet.", isTrue: true }
+            ]},
+            { id: 7, context: "Câu 7: Trong ngành Công nghệ thông tin (CNTT), chuyên gia quản trị đóng vai trò quan trọng trong việc giám sát, bảo trì và đảm bảo hệ thống hoạt động ổn định. Công việc của họ có thể liên quan đến quản lý mạng, bảo mật dữ liệu và cấu hình hệ thống, nhưng không nhất thiết bao gồm các nhiệm vụ phát triển phần mềm. Dựa trên đặc thù công việc này, hãy xác định các phát biểu sau là Đúng hay Sai:", statements: [
+                { key: 'A', text: "a) Quản lý và duy trì hệ thống mạng.", isTrue: true },
+                { key: 'B', text: "b) Lập trình ứng dụng di động.", isTrue: false },
+                { key: 'C', text: "c) Bảo vệ dữ liệu và hệ thống khỏi các mối đe dọa mạng.", isTrue: true },
+                { key: 'D', text: "d) Cài đặt và cấu hình phần cứng máy tính.", isTrue: true }
+            ]},
+            { id: 8, context: "Câu 8: Chuyên gia quản trị hệ thống cần có kiến thức và kỹ năng đa dạng để đảm bảo hệ thống CNTT hoạt động an toàn, ổn định và hiệu quả. Ngoài hiểu biết về mạng máy tính, họ cũng cần nắm vững các quy tắc bảo mật, tuân thủ quy định pháp luật và có kỹ năng mềm để làm việc hiệu quả. Dựa trên những yêu cầu này, hãy xác định các phát biểu sau là Đúng hay Sai:", statements: [
+                { key: 'A', text: "a) Kiến thức về cấu trúc và hoạt động của mạng máy tính.", isTrue: true },
+                { key: 'B', text: "b) Kiến thức về lập trình web.", isTrue: false },
+                { key: 'C', text: "c) Hiểu biết về luật pháp và tuân thủ quy định bảo mật thông tin.", isTrue: true },
+                { key: 'D', text: "d) Kỹ năng giao tiếp và quản lý thời gian.", isTrue: true }
+            ]},
+            { id: 9, context: "Câu 9: Hội thảo là một sự kiện quan trọng nhằm thảo luận và trao đổi kiến thức về một chủ đề cụ thể. Việc tổ chức hội thảo đòi hỏi sự chuẩn bị kỹ lưỡng, bao gồm việc xác định nội dung, thành lập ban tổ chức, lựa chọn hình thức tổ chức và lên kế hoạch cho các bài trình bày. Dựa trên yêu cầu tổ chức hội thảo, hãy xác định các phát biểu sau là Đúng hay Sai:", statements: [
+                { key: 'A', text: "a) Hội thảo này nhằm tìm hiểu về vai trò của chuyên viên công nghệ thông tin trong các lĩnh vực như y tế, giáo dục, tài chính, kinh doanh, truyền thông và giải trí.", isTrue: true },
+                { key: 'B', text: "b) Ban tổ chức hội thảo bao gồm một đại diện từ mỗi nhóm thảo luận trong lớp.", isTrue: true },
+                { key: 'C', text: "c) Hội thảo phải được tổ chức trực tuyến và không có phần tham gia trực tiếp.", isTrue: false },
+                { key: 'D', text: "d) Các nhóm phải nộp bài trình bày cho ban tổ chức trước hội thảo 2 ngày.", isTrue: false }
+            ]},
+            { id: 10, context: "Câu 10: Để chuẩn bị cho hội thảo, các nhóm cần thu thập thông tin, xây dựng bài trình bày và tuân thủ hướng dẫn từ ban tổ chức. Quá trình này đòi hỏi sự hợp tác, báo cáo tiến độ và hoàn thiện nội dung trước khi sự kiện diễn ra. Dựa trên yêu cầu này, hãy xác định các phát biểu sau là Đúng hay Sai:", statements: [
+                { key: 'A', text: "a) Các nhóm phải thu thập và tổng hợp thông tin để xây dựng bài trình bày.", isTrue: true },
+                { key: 'B', text: "b) Nhiệm vụ của các nhóm bao gồm việc báo cáo thử và hoàn thiện bài trình bày trước khi hội thảo diễn ra.", isTrue: true },
+                { key: 'C', text: "c) Ban tổ chức không cần cập nhật kế hoạch cho các nhóm trong quá trình chuẩn bị.", isTrue: false },
+                { key: 'D', text: "d) Các nhóm phải lập dàn ý cho bài trình bày ngay từ đầu.", isTrue: false }
+            ]}
+        ];
+
+        // 10 Câu Tự luận
+        const essayData = [
+            { id: 1, q: "Câu 1: Bộ chọn pseudo-class được viết sau dấu hai chấm (:) theo cú pháp nào? Bộ chọn pseudo-element được viết sau dấu gì và theo cú pháp nào? Mẫu nào sẽ được ưu tiên nếu có nhiều mẫu cùng mức ưu tiên?", hint: "- Pseudo-class: Cú pháp `:pseudo-class { thuộc tính: giá trị; }`\n- Pseudo-element: Cú pháp `::pseudo-element { thuộc tính: giá trị; }`\n- Ưu tiên: Mẫu định dạng xuất hiện sau cùng trong tệp CSS sẽ được ưu tiên." },
+            { id: 2, q: "Câu 2: Trang chủ của website có chức năng gì theo bài học?", hint: "Là trung tâm của website, liên kết đến các trang thành phần khác, cung cấp cái nhìn tổng quan, định hướng người dùng." },
+            { id: 3, q: "Câu 3: Tại sao các trang trong website cần sử dụng cùng một tệp tin CSS?", hint: "Để đảm bảo tính nhất quán về giao diện (màu sắc, font chữ, bố cục) trên toàn bộ website, đồng thời giúp dễ dàng chỉnh sửa và bảo trì mã nguồn." },
+            { id: 4, q: "Câu 4: Lớp CSS 'block_3' được sử dụng để làm gì trong thiết kế trang web?", hint: "Được sử dụng để định nghĩa các ô có độ rộng bằng nhau (thường chiếm 1/3 chiều rộng), giúp trình bày các thành phần cân đối trên cùng một hàng ngang." },
+            { id: 5, q: "Câu 5: Công việc của nghề sửa chữa và bảo trì máy tính bao gồm những nhiệm vụ gì?", hint: "Bao gồm: Kiểm tra, khắc phục lỗi phần cứng; cài đặt, cập nhật phần mềm/hệ điều hành; lắp ráp linh kiện; cấu hình mạng cơ bản." },
+            { id: 6, q: "Câu 6: Người làm nghề sửa chữa và bảo trì máy tính cần những kỹ năng gì để nâng cao hiệu quả công việc?", hint: "Cần kỹ năng chuyên môn (cứng/mềm máy tính, mạng), kỹ năng giải quyết vấn đề, kỹ năng giao tiếp với khách hàng và quản lý thời gian." },
+            { id: 7, q: "Câu 7: Tại sao nhu cầu nhân lực trong ngành sửa chữa và bảo trì máy tính sẽ tăng lên trong tương lai?", hint: "Do sự bùng nổ của thiết bị điện tử, quá trình chuyển đổi số, sự phụ thuộc của doanh nghiệp vào hệ thống máy tính và mạng Internet." },
+            { id: 8, q: "Câu 8: Công việc chính của chuyên gia quản trị mạng bao gồm những gì?", hint: "Thiết kế, cài đặt, cấu hình, quản lý và giám sát hệ thống mạng máy tính; khắc phục sự cố kết nối." },
+            { id: 9, q: "Câu 9: Nhiệm vụ của chuyên gia bảo mật hệ thống thông tin là gì?", hint: "Bảo vệ dữ liệu và hệ thống khỏi các cuộc tấn công mạng, giám sát an ninh, phát hiện lỗ hổng và đề xuất các giải pháp bảo mật." },
+            { id: 10, q: "Câu 10: Kiến thức cần thiết cho chuyên gia quản trị hệ thống thông tin là gì?", hint: "Kiến thức sâu về quản lý hệ điều hành (Windows/Linux), cấu trúc mạng máy tính, bảo mật dữ liệu, và hiểu biết về luật an toàn thông tin." }
+        ];
+
+        /* ==========================================
+           PHẦN 2: LOGIC HIỂN THỊ (RENDER)
+           ========================================== */
+
+        function switchTab(event, tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // Render Trắc nghiệm khách quan
+        function renderMCQ() {
+            const container = document.getElementById('mcq-container');
+            const answersGrid = document.getElementById('mcq-answers-grid');
+            let html = '';
+            let ansHtml = '';
+            
+            mcqData.forEach(q => {
+                html += `
+                    <div class="question-card" id="mcq-card-${q.id}">
+                        <div class="question-text">${q.q}</div>
+                        <div class="options-grid">
+                            ${Object.entries(q.opts).map(([key, value]) => `
+                                <label class="option-label" id="label-mcq-${q.id}-${key}">
+                                    <input type="radio" name="mcq-${q.id}" value="${key}">
+                                    <span><strong>${key}.</strong> ${value}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>`;
+                ansHtml += `<div class="ans-cell">Câu ${q.id}: ${q.ans}</div>`;
+            });
+            container.innerHTML = html;
+            answersGrid.innerHTML = ansHtml;
+        }
+
+        // Render Đúng/Sai với CSS Grid & Nút bấm
+        function renderTF() {
+            const container = document.getElementById('tf-container');
+            let html = '';
+
+            tfData.forEach(q => {
+                html += `
+                    <div class="question-card">
+                        <div class="question-text" style="color: var(--text-main); font-weight: normal; margin-bottom: 1.5rem; text-align: justify;">
+                            <strong>Câu dẫn:</strong> ${q.context}
+                        </div>
+                        <div class="tf-grid">
+                            ${q.statements.map(stmt => `
+                                <div class="tf-item">
+                                    <p>${stmt.text}</p>
+                                    <div class="tf-btn-group">
+                                        <input type="radio" id="tf-${q.id}-${stmt.key}-true" name="tf-${q.id}-${stmt.key}" value="true" class="tf-radio-hidden">
+                                        <label for="tf-${q.id}-${stmt.key}-true" class="tf-btn-label">Đúng</label>
+                                        
+                                        <input type="radio" id="tf-${q.id}-${stmt.key}-false" name="tf-${q.id}-${stmt.key}" value="false" class="tf-radio-hidden">
+                                        <label for="tf-${q.id}-${stmt.key}-false" class="tf-btn-label">Sai</label>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        // Render Tự luận
+        function renderEssay() {
+            const container = document.getElementById('essay-container');
+            let html = '';
+
+            essayData.forEach(q => {
+                html += `
+                    <div class="question-card">
+                        <div class="question-text">${q.q}</div>
+                        <textarea class="essay-textarea" placeholder="Học sinh nhập câu trả lời vào đây..."></textarea>
+                        <button class="btn btn-reset" onclick="toggleHint(${q.id}, this)">
+                            <span style="font-size: 1.2rem; vertical-align: middle;">💡</span> Xem gợi ý / Đáp án
+                        </button>
+                        <div class="hint-box" id="hint-${q.id}">
+                            <strong>Gợi ý đáp án:</strong><br/>
+                            ${q.hint.replace(/\n/g, '<br/>')}
+                        </div>
+                    </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function toggleHint(id, btn) {
+            const hintBox = document.getElementById(`hint-${id}`);
+            if (hintBox.classList.contains('show')) {
+                hintBox.classList.remove('show');
+                btn.innerHTML = '<span style="font-size: 1.2rem; vertical-align: middle;">💡</span> Xem gợi ý / Đáp án';
+            } else {
+                hintBox.classList.add('show');
+                btn.innerHTML = 'Ẩn gợi ý';
+            }
+        }
+
+        /* ==========================================
+           PHẦN 3: LOGIC CHẤM ĐIỂM
+           ========================================== */
+
+        function gradeMCQ() {
+            let score = 0;
+            document.querySelectorAll('#mcq-container .option-label').forEach(el => el.classList.remove('correct-ans', 'wrong-ans'));
+
+            mcqData.forEach(q => {
+                const selected = document.querySelector(`input[name="mcq-${q.id}"]:checked`);
+                const correctLabel = document.getElementById(`label-mcq-${q.id}-${q.ans}`);
+                if (correctLabel) correctLabel.classList.add('correct-ans');
+
+                if (selected) {
+                    if (selected.value === q.ans) {
+                        score++;
+                    } else {
+                        const wrongLabel = document.getElementById(`label-mcq-${q.id}-${selected.value}`);
+                        if (wrongLabel) wrongLabel.classList.add('wrong-ans');
+                    }
+                }
+            });
+
+            document.getElementById('score-mcq').innerText = `Điểm: ${score} / 60`;
+            // Hiển thị bảng đáp án
+            document.getElementById('mcq-answers-table').style.display = 'block';
+            alert(`Hoàn thành! Bạn đúng ${score}/60 câu khách quan.`);
+        }
+
+        function resetMCQ() {
+            document.querySelectorAll('#mcq-container input[type="radio"]').forEach(r => r.checked = false);
+            document.querySelectorAll('#mcq-container .option-label').forEach(el => el.classList.remove('correct-ans', 'wrong-ans'));
+            document.getElementById('score-mcq').innerText = `Điểm: 0 / 60`;
+            document.getElementById('mcq-answers-table').style.display = 'none';
+        }
+
+        function gradeTF() {
+            let totalScore = 0;
+
+            tfData.forEach(q => {
+                let correctCount = 0;
+                q.statements.forEach(stmt => {
+                    const selected = document.querySelector(`input[name="tf-${q.id}-${stmt.key}"]:checked`);
+                    if (selected) {
+                        const isTrueSelected = selected.value === "true";
+                        if (isTrueSelected === stmt.isTrue) correctCount++;
+                    }
+                });
+
+                // Áp dụng thang điểm phân bậc
+                if (correctCount === 1) totalScore += 0.1;
+                else if (correctCount === 2) totalScore += 0.25;
+                else if (correctCount === 3) totalScore += 0.5;
+                else if (correctCount === 4) totalScore += 1.0;
+            });
+
+            document.getElementById('score-tf').innerText = `Điểm: ${totalScore.toFixed(2)} / 10`;
+            alert(`Hoàn thành! Tổng điểm phần Đúng/Sai của bạn là: ${totalScore.toFixed(2)}/10`);
+        }
+
+        function resetTF() {
+            document.querySelectorAll('#tf-container input[type="radio"]').forEach(r => r.checked = false);
+            document.getElementById('score-tf').innerText = `Điểm: 0 / 10`;
+        }
+
+        // Init
+        window.onload = () => {
+            renderMCQ();
+            renderTF();
+            renderEssay();
+        };
+    </script>
+</body>
+</html>
